@@ -1,0 +1,44 @@
+<view wx:if="{{visible}}" class="modal-mask" bindtap="onClose" catchtouchmove="noop">
+  <view class="modal-box" catchtap="noop">
+    <view class="modal-header">
+      <text class="modal-title">新建家庭相册</text>
+      <view class="close-btn" bindtap="onClose">✕</view>
+    </view>
+
+    <view class="modal-body">
+      <view class="field">
+        <text class="label">相册名称</text>
+        <input
+          class="input"
+          value="{{name}}"
+          placeholder="如：2026 春节聚会、洛阳牡丹..."
+          maxlength="50"
+          focus="{{visible}}"
+          bindinput="onNameInput"
+          bindconfirm="onSubmit"
+        />
+      </view>
+
+      <view class="field">
+        <text class="label">相册简介（选填）</text>
+        <textarea
+          class="textarea"
+          value="{{description}}"
+          placeholder="记录这段回忆的小故事..."
+          maxlength="200"
+          auto-height
+          bindinput="onDescInput"
+        />
+      </view>
+
+      <text wx:if="{{error}}" class="error">{{error}}</text>
+
+      <view class="actions">
+        <button class="cancel-btn" bindtap="onClose" disabled="{{loading}}">取消</button>
+        <button class="btn-primary confirm-btn" bindtap="onSubmit" disabled="{{loading}}">
+          {{loading ? '创建中...' : '创建相册'}}
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

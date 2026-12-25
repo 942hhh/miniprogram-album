@@ -1,0 +1,9 @@
+{
+  "name": "interaction",
+  "version": "1.1.0",
+  "description": "家庭互动（照片点赞、评论点赞、嵌套评论与回复增删查）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

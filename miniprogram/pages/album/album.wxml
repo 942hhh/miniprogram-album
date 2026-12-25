@@ -1,0 +1,123 @@
+<view class="page">
+  <!-- 顶部相册信息栏（还原原版简洁布局：标题可点击改名 + 右侧删除相册） -->
+  <view class="album-header">
+    <view class="title-area">
+      <block wx:if="{{renaming}}">
+        <input
+          class="rename-input"
+          value="{{renameInput}}"
+          maxlength="50"
+          focus="{{true}}"
+          confirm-type="done"
+          bindinput="onRenameInput"
+          bindconfirm="onConfirmRename"
+          bindblur="onConfirmRename"
+        />
+      </block>
+      <view wx:else class="title-tap" bindtap="onStartRename">
+        <text class="album-title truncate">{{album ? album.name : '加载中...'}}</text>
+        <text class="edit-hint">✎</text>
+      </view>
+      <text class="album-sub">
+        {{selectMode ? ('已选择 ' + selectedCount + ' 张') : ('共 ' + (album ? album.photoCount : photos.length) + ' 张照片 · 点标题可改名')}}
+      </text>
+    </view>
+
+    <view class="header-ops">
+      <text wx:if="{{selectMode}}" class="cancel-select" bindtap="onToggleSelectMode">取消</text>
+      <view wx:else class="danger-btn" bindtap="onDeleteAlbum">删除相册</view>
+    </view>
+  </view>
+
+  <!-- 加载骨架屏 -->
+  <view wx:if="{{loading}}" class="photo-grid">
+    <view wx:for="{{[1,2,3,4,5,6,7,8,9]}}" wx:key="*this" class="photo-cell skeleton" />
+  </view>
+
+  <!-- 空相册 -->
+  <view wx:elif="{{photos.length === 0}}" class="empty-box">
+    <text class="empty-icon">🖼️</text>
+    <text class="empty-title">还没有照片</text>
+    <text class="empty-subtitle">上传第一张照片到这个相册，和家人分享吧！</text>
+    <view class="btn-primary empty-upload-btn" bindtap="onOpenUploader">＋ 上传照片</view>
+  </view>
+
+  <!-- 3 列照片网格 -->
+  <view wx:else class="photo-grid">
+    <view
+      wx:for="{{photos}}"
+      wx:key="_id"
+      class="photo-cell {{selectMode && selectedMap[item._id] ? 'selected' : ''}}"
+      data-id="{{item._id}}"
+      bindtap="onTapPhoto"
+    >
+      <image
+        class="photo-thumb"
+        src="{{item.thumbFileId || item.displayFileId || item.originalFileId}}"
+        mode="aspectFill"
+        lazy-load
+      />
+
+      <!-- 批量选择圆点 -->
+      <view wx:if="{{selectMode}}" class="check-circle {{selectedMap[item._id] ? 'checked' : ''}}">
+        <text wx:if="{{selectedMap[item._id]}}" class="check-mark">✓</text>
+      </view>
+
+      <!-- 非选择模式：单张快速删除按钮 -->
+      <view
+        wx:else
+        class="quick-del"
+        data-id="{{item._id}}"
+        catchtap="onDeleteSinglePhoto"
+      >
+        ×
+      </view>
+
+      <!-- 底部点赞/评论计数角标 -->
+      <view wx:if="{{item.likeCount > 0 || item.commentCount > 0}}" class="stat-mask">
+        <text wx:if="{{item.likeCount > 0}}" class="stat-item">♥ {{item.likeCount}}</text>
+        <text wx:if="{{item.commentCount > 0}}" class="stat-item">💬 {{item.commentCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载更多提示 -->
+  <view wx:if="{{!loading && photos.length > 0}}" class="load-more">
+    <text wx:if="{{loadingMore}}" class="load-text">加载更多照片中...</text>
+    <text wx:elif="{{!hasMore}}" class="load-text">已展示全部照片</text>
+  </view>
+
+  <!-- 普通模式悬浮底部按钮：批量删除 + 上传照片 -->
+  <view wx:if="{{!selectMode && photos.length > 0}}" class="floating-dock safe-bottom">
+    <view class="btn-dark dock-btn" bindtap="onToggleSelectMode">批量删除</view>
+    <view class="btn-primary dock-btn" bindtap="onOpenUploader">＋ 上传照片</view>
+  </view>
+
+  <!-- 批量删除底部操作栏 -->
+  <view wx:if="{{selectMode && photos.length > 0}}" class="batch-bar safe-bottom">
+    <text class="select-all-btn" bindtap="onToggleSelectAll">
+      {{selectedCount === photos.length ? '取消全选' : '全选'}}
+    </text>
+    <view
+      class="batch-del-btn {{selectedCount > 0 ? 'active' : ''}}"
+      bindtap="onBatchDelete"
+    >
+      {{batchDeleting ? '删除中...' : ('删除 (' + selectedCount + ')')}}
+    </view>
+  </view>
+
+  <!-- 多图上传弹窗 -->
+  <photo-uploader
+    visible="{{showUploader}}"
+    albumId="{{albumId}}"
+    bind:close="onCloseUploader"
+    bind:uploaded="onPhotosUploaded"
+  />
+
+  <!-- AI 家庭助手小智 -->
+  <chat-assistant
+    wx:if="{{memberId}}"
+    memberId="{{memberId}}"
+    bind:actiondone="reloadAll"
+  />
+</view>

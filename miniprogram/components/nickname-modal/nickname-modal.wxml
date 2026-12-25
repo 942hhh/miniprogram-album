@@ -1,0 +1,37 @@
+<view wx:if="{{visible}}" class="mask" catchtouchmove="noop">
+  <view class="card">
+    <view class="header">
+      <text class="emoji">📷</text>
+      <text class="title">{{mode === 'edit' ? '修改我的称呼' : '加入家庭相册'}}</text>
+      <text class="subtitle">{{mode === 'edit' ? '修改后新旧照片和评论会同步显示新称呼' : '输入家人对你的称呼，老用户输原昵称可自动认领历史记录'}}</text>
+    </view>
+
+    <view class="form">
+      <text class="label">你的称呼</text>
+      <input
+        class="input"
+        type="nickname"
+        value="{{nickname}}"
+        placeholder="比如：妈妈、爸爸、大宝..."
+        maxlength="20"
+        confirm-type="done"
+        bindinput="onInput"
+        bindchange="onInput"
+        bindconfirm="onSubmit"
+      />
+      <text wx:if="{{error}}" class="error">{{error}}</text>
+
+      <button
+        class="btn-primary submit-btn"
+        disabled="{{loading}}"
+        bindtap="onSubmit"
+      >
+        {{loading ? '保存中...' : (mode === 'edit' ? '保存修改' : '进入家庭相册')}}
+      </button>
+
+      <view wx:if="{{mode === 'edit'}}" class="cancel-row" bindtap="onCancel">
+        <text class="cancel-text">取消</text>
+      </view>
+    </view>
+  </view>
+</view>

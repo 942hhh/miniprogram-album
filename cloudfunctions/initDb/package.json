@@ -1,0 +1,9 @@
+{
+  "name": "initDb",
+  "version": "1.1.0",
+  "description": "初始化家庭相册云数据库集合并提供旧数据迁移写入通道",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

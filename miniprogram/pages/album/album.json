@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "相册",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "photo-uploader": "../../components/photo-uploader/photo-uploader",
+    "chat-assistant": "../../components/chat-assistant/chat-assistant"
+  }
+}

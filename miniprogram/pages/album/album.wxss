@@ -1,0 +1,250 @@
+.page {
+  min-height: 100vh;
+  padding-bottom: 180rpx;
+}
+
+.album-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  padding: 20rpx 28rpx;
+  border-bottom: 1rpx solid #f1f1f4;
+  gap: 20rpx;
+}
+
+.title-area {
+  flex: 1;
+  min-width: 0;
+}
+
+.title-tap {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.album-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #191919;
+  max-width: 420rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edit-hint {
+  font-size: 24rpx;
+  color: #a1a1aa;
+  flex-shrink: 0;
+}
+
+.rename-input {
+  height: 64rpx;
+  padding: 0 16rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #191919;
+  background: #f5f5f7;
+  border-bottom: 4rpx solid #07c160;
+  border-radius: 10rpx;
+}
+
+.album-sub {
+  display: block;
+  font-size: 22rpx;
+  color: #a1a1aa;
+  margin-top: 6rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-ops {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.danger-btn {
+  padding: 0 24rpx;
+  height: 60rpx;
+  border-radius: 30rpx;
+  background: #fef2f2;
+  color: #ef4444;
+  font-size: 24rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.danger-btn:active {
+  opacity: 0.8;
+}
+
+.cancel-select {
+  font-size: 28rpx;
+  color: #07c160;
+  font-weight: 500;
+  padding: 8rpx 12rpx;
+  white-space: nowrap;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4rpx;
+  padding-top: 4rpx;
+}
+
+.photo-cell {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #ececee;
+  position: relative;
+  overflow: hidden;
+}
+
+.photo-cell.selected {
+  outline: 6rpx solid #07c160;
+  outline-offset: -6rpx;
+}
+
+.photo-thumb {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.check-circle {
+  position: absolute;
+  top: 12rpx;
+  left: 12rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 4rpx solid #ffffff;
+  background: rgba(0, 0, 0, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.check-circle.checked {
+  background: #07c160;
+  border-color: #07c160;
+}
+
+.check-mark {
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.quick-del {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.42);
+  color: #ffffff;
+  font-size: 30rpx;
+  line-height: 40rpx;
+  text-align: center;
+}
+
+.stat-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16rpx 12rpx 8rpx;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+  display: flex;
+  gap: 14rpx;
+}
+
+.stat-item {
+  color: #ffffff;
+  font-size: 20rpx;
+}
+
+.load-more {
+  text-align: center;
+  padding: 32rpx 0;
+}
+
+.load-text {
+  font-size: 24rpx;
+  color: #a1a1aa;
+}
+
+.empty-upload-btn {
+  padding: 0 48rpx;
+  height: 84rpx;
+  font-size: 28rpx;
+}
+
+.floating-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 36rpx;
+  display: flex;
+  gap: 20rpx;
+  z-index: 400;
+}
+
+.dock-btn {
+  padding: 0 36rpx;
+  height: 84rpx;
+  border-radius: 42rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.14);
+  white-space: nowrap;
+}
+
+.batch-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-top: 1rpx solid #e4e4e7;
+  padding: 18rpx 32rpx;
+  padding-bottom: calc(18rpx + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 500;
+}
+
+.select-all-btn {
+  font-size: 28rpx;
+  color: #52525b;
+  padding: 12rpx;
+  white-space: nowrap;
+}
+
+.batch-del-btn {
+  padding: 0 40rpx;
+  height: 76rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  background: #e4e4e7;
+  color: #a1a1aa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.batch-del-btn.active {
+  background: #ef4444;
+  color: #ffffff;
+}

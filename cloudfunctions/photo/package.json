@@ -1,0 +1,9 @@
+{
+  "name": "photo",
+  "version": "1.1.0",
+  "description": "照片管理（分页列表、详情+前后张、创建、单删与批量级联删除）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

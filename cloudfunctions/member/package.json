@@ -1,0 +1,9 @@
+{
+  "name": "member",
+  "version": "1.1.0",
+  "description": "家庭成员身份管理（微信 openid 自动绑定与旧成员认领）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

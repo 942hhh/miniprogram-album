@@ -1,0 +1,97 @@
+<view class="page">
+  <!-- 骨架加载 -->
+  <view wx:if="{{loading}}" class="skeleton-wrap">
+    <view class="img-skeleton skeleton" />
+    <view class="info-skeleton">
+      <view class="sk-bar w50 skeleton" />
+      <view class="sk-bar w80 skeleton" />
+    </view>
+  </view>
+
+  <!-- 照片不存在 -->
+  <view wx:elif="{{!photo}}" class="empty-box">
+    <text class="empty-icon">🔍</text>
+    <text class="empty-title">照片不存在或已被删除</text>
+    <button class="btn-primary back-btn" bindtap="onGoBack">返回相册</button>
+  </view>
+
+  <block wx:else>
+    <!-- 顶部黑色预览舞台（默认加载 1200px 展示图，秒开且省流量） -->
+    <view class="stage">
+      <image
+        class="preview-img"
+        src="{{showOriginal ? photo.originalFileId : (photo.displayFileId || photo.originalFileId)}}"
+        mode="aspectFit"
+        bindtap="onPreviewFullscreen"
+        bindload="onImageLoad"
+      />
+
+      <!-- 顶部序号与操作浮层 -->
+      <view class="stage-top">
+        <view class="index-pill" wx:if="{{photo.totalInAlbum > 0}}">
+          {{photo.indexInAlbum + 1}} / {{photo.totalInAlbum}}
+        </view>
+        <view class="stage-actions">
+          <view
+            wx:if="{{!showOriginal && hasSeparateOriginal}}"
+            class="pill-btn"
+            catchtap="onViewOriginal"
+          >
+            查看原图
+          </view>
+          <view class="pill-btn save-pill" catchtap="onSaveToAlbum">
+            {{saving ? '保存中...' : '保存原图'}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 上一张 / 下一张快捷切换按钮 -->
+      <view wx:if="{{photo.prevId}}" class="nav-arrow left" catchtap="onPrevPhoto">‹</view>
+      <view wx:if="{{photo.nextId}}" class="nav-arrow right" catchtap="onNextPhoto">›</view>
+
+      <!-- 底部提示 -->
+      <view class="stage-hint">点击图片全屏缩放 / 左右滑动看全相册</view>
+    </view>
+
+    <!-- 信息与互动区 -->
+    <view class="info-card">
+      <view class="interact-row">
+        <view class="left-interact">
+          <view
+            class="photo-like-btn {{liked ? 'liked' : ''}} {{heartPop ? 'heart-pop' : ''}}"
+            bindtap="onTogglePhotoLike"
+          >
+            <text class="like-heart">{{liked ? '♥' : '♡'}}</text>
+            <text class="like-count">{{photo.likeCount || 0}}</text>
+          </view>
+          <text class="comment-count-text">{{photo.commentCount || 0}} 条评论</text>
+        </view>
+
+        <view class="right-interact">
+          <view class="mini-op del-op" bindtap="onDeletePhoto">删除照片</view>
+        </view>
+      </view>
+
+      <text wx:if="{{photo.description}}" class="photo-desc" user-select>{{photo.description}}</text>
+
+      <view class="meta-tags">
+        <text>{{photo.uploaderNickname || '匿名'}} · {{uploadDateText}} 上传</text>
+        <text wx:if="{{fileSizeText}}">{{fileSizeText}}</text>
+        <text wx:if="{{photo.width && photo.height}}">{{photo.width}}×{{photo.height}}</text>
+      </view>
+
+      <!-- 嵌套评论与回复组件 -->
+      <comment-section
+        photoId="{{photo._id}}"
+        comments="{{comments}}"
+        likedCommentIds="{{likedCommentIds}}"
+        memberId="{{member ? member._id : ''}}"
+        memberNickname="{{member ? member.nickname : ''}}"
+        bind:refresh="onRefreshComments"
+      />
+    </view>
+
+    <!-- AI 助手小智 -->
+    <chat-assistant wx:if="{{member}}" memberId="{{member._id}}" />
+  </block>
+</view>

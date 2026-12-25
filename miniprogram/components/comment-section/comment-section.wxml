@@ -1,0 +1,157 @@
+<view class="comment-section">
+  <view class="section-title">评论（{{totalCount}}）</view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{displayComments.length === 0}}" class="empty-comments">
+    <text class="empty-icon-sm">💬</text>
+    <text class="empty-text">还没有评论，来说点什么吧</text>
+  </view>
+
+  <!-- 嵌套评论列表 -->
+  <view wx:else class="comment-list">
+    <view wx:for="{{displayComments}}" wx:key="_id" class="comment-group">
+      <!-- 顶级评论 -->
+      <view class="comment-row">
+        <view class="avatar" style="background-color: {{item.avatarColor}};">
+          {{item.avatarChar}}
+        </view>
+        <view class="content-col">
+          <view class="meta-line">
+            <text class="nickname">{{item.nickname}}</text>
+            <text class="time">{{item.timeText}}</text>
+            <text
+              wx:if="{{item.isOwner}}"
+              class="delete-link"
+              data-id="{{item._id}}"
+              bindtap="onDeleteComment"
+            >
+              删除
+            </text>
+          </view>
+          <text class="comment-text" user-select>{{item.content}}</text>
+          <view class="action-bar">
+            <text
+              class="action-btn"
+              data-id="{{item._id}}"
+              data-nickname="{{item.nickname}}"
+              bindtap="onStartReply"
+            >
+              回复
+            </text>
+            <view
+              class="like-btn {{item.liked ? 'liked' : ''}}"
+              data-id="{{item._id}}"
+              bindtap="onToggleCommentLike"
+            >
+              <text class="heart">{{item.liked ? '♥' : '♡'}}</text>
+              <text wx:if="{{item.likeCount > 0}}" class="like-num">{{item.likeCount}}</text>
+            </view>
+            <text wx:if="{{item.replies.length > 0}}" class="reply-count">
+              {{item.replies.length}} 条回复
+            </text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 子回复列表 -->
+      <view wx:if="{{item.replies.length > 0}}" class="replies-wrap">
+        <view
+          wx:for="{{item.visibleReplies}}"
+          wx:for-item="reply"
+          wx:key="_id"
+          class="comment-row reply-row"
+        >
+          <view class="avatar avatar-sm" style="background-color: {{reply.avatarColor}};">
+            {{reply.avatarChar}}
+          </view>
+          <view class="content-col">
+            <view class="meta-line">
+              <text class="nickname nickname-sm">{{reply.nickname}}</text>
+              <text wx:if="{{reply.replyToNickname}}" class="reply-to">
+                回复 <text class="at-name">@{{reply.replyToNickname}}</text>
+              </text>
+              <text class="time">{{reply.timeText}}</text>
+              <text
+                wx:if="{{reply.isOwner}}"
+                class="delete-link"
+                data-id="{{reply._id}}"
+                bindtap="onDeleteComment"
+              >
+                删除
+              </text>
+            </view>
+            <text class="comment-text comment-text-sm" user-select>{{reply.content}}</text>
+            <view class="action-bar">
+              <view
+                class="like-btn {{reply.liked ? 'liked' : ''}}"
+                data-id="{{reply._id}}"
+                bindtap="onToggleCommentLike"
+              >
+                <text class="heart">{{reply.liked ? '♥' : '♡'}}</text>
+                <text wx:if="{{reply.likeCount > 0}}" class="like-num">{{reply.likeCount}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 展开/收起按钮（超过 3 条时默认折叠） -->
+        <view
+          wx:if="{{item.hasMoreReplies && !item.expanded}}"
+          class="expand-btn"
+          data-id="{{item._id}}"
+          bindtap="onToggleExpand"
+        >
+          展开全部 {{item.replies.length}} 条回复
+        </view>
+        <view
+          wx:if="{{item.hasMoreReplies && item.expanded}}"
+          class="expand-btn muted"
+          data-id="{{item._id}}"
+          bindtap="onToggleExpand"
+        >
+          收起回复
+        </view>
+      </view>
+
+      <!-- 内联回复输入框 -->
+      <view wx:if="{{replyTarget && replyTarget.commentId === item._id}}" class="inline-reply-bar">
+        <input
+          class="inline-input"
+          value="{{replyInput}}"
+          placeholder="回复 @{{replyTarget.nickname}}..."
+          maxlength="500"
+          focus="{{true}}"
+          confirm-type="send"
+          bindinput="onReplyInput"
+          bindconfirm="onSendReply"
+        />
+        <view
+          class="inline-send {{!replyInput || submitting ? 'disabled' : ''}}"
+          bindtap="onSendReply"
+        >
+          发送
+        </view>
+        <view class="inline-cancel" bindtap="onCancelReply">取消</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部固定顶级评论输入框 -->
+  <view class="bottom-input-bar safe-bottom">
+    <input
+      class="main-input"
+      value="{{input}}"
+      placeholder="写下你的评论..."
+      maxlength="500"
+      confirm-type="send"
+      bindinput="onMainInput"
+      bindconfirm="onSendMain"
+    />
+    <view
+      class="send-circle {{!input || submitting ? 'disabled' : ''}}"
+      bindtap="onSendMain"
+    >
+      {{submitting ? '...' : '发送'}}
+    </view>
+  </view>
+</view>

@@ -1,0 +1,103 @@
+<view class="page">
+  <!-- 顶部身份与新建相册栏（单行紧凑布局，去掉未认证不可用的分享按钮） -->
+  <view wx:if="{{member}}" class="top-bar">
+    <view class="member-pill" bindtap="onOpenEditNickname">
+      <view class="member-avatar" style="background-color: {{avatarColor}};">
+        {{avatarChar}}
+      </view>
+      <view class="member-info">
+        <text class="member-name truncate">{{member.nickname}}</text>
+        <text class="member-tip">点击改称呼</text>
+      </view>
+    </view>
+
+    <view class="add-album-btn" bindtap="onOpenCreate">
+      <text class="add-plus">＋</text>
+      <text class="add-text">新建相册</text>
+    </view>
+  </view>
+
+  <!-- 骨架屏 -->
+  <view wx:if="{{loading}}" class="album-grid">
+    <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="album-card">
+      <view class="cover-box skeleton" />
+      <view class="card-info">
+        <view class="sk-line w70 skeleton" />
+        <view class="sk-line w40 skeleton" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{albums.length === 0}}" class="empty-box">
+    <text class="empty-icon">📷</text>
+    <text class="empty-title">还没有相册</text>
+    <text class="empty-subtitle">创建第一个家庭相册，开始和家人一起珍藏美好瞬间吧！</text>
+    <view class="btn-primary empty-action-btn" bindtap="onOpenCreate">创建第一个相册</view>
+  </view>
+
+  <!-- 2 列相册网格 -->
+  <view wx:else class="album-grid">
+    <view
+      wx:for="{{albums}}"
+      wx:key="_id"
+      class="album-card"
+      data-id="{{item._id}}"
+      bindtap="onOpenAlbum"
+    >
+      <view class="cover-box">
+        <image
+          wx:if="{{item.coverFileId}}"
+          class="cover-img"
+          src="{{item.coverFileId}}"
+          mode="aspectFill"
+          lazy-load
+        />
+        <view wx:else class="cover-placeholder">
+          <text class="cover-emoji">📷</text>
+        </view>
+        <view wx:if="{{item.photoCount > 0}}" class="count-badge">
+          {{item.photoCount}}
+        </view>
+      </view>
+
+      <view class="card-info">
+        <text class="album-name truncate">{{item.name}}</text>
+        <text class="album-count">
+          {{item.photoCount > 0 ? (item.photoCount + ' 张照片') : '暂无照片'}}
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部意见箱入口 -->
+  <view wx:if="{{member}}" class="footer-feedback safe-bottom">
+    <view class="feedback-entry-btn" bindtap="onOpenFeedback">
+      <text class="feedback-icon">💡</text>
+      <text class="feedback-label">意见箱</text>
+    </view>
+  </view>
+
+  <!-- 首次进入 / 修改昵称弹窗 -->
+  <nickname-modal
+    visible="{{showNicknameModal}}"
+    mode="{{nicknameMode}}"
+    initialNickname="{{member ? member.nickname : ''}}"
+    bind:success="onMemberReady"
+    bind:close="onCloseNicknameModal"
+  />
+
+  <!-- 新建相册弹窗 -->
+  <create-album-modal
+    visible="{{showCreateModal}}"
+    bind:close="onCloseCreate"
+    bind:created="onAlbumCreated"
+  />
+
+  <!-- AI 家庭助手小智 -->
+  <chat-assistant
+    wx:if="{{member}}"
+    memberId="{{member._id}}"
+    bind:actiondone="loadAlbums"
+  />
+</view>

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "家庭相册",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "nickname-modal": "../../components/nickname-modal/nickname-modal",
+    "create-album-modal": "../../components/create-album-modal/create-album-modal",
+    "chat-assistant": "../../components/chat-assistant/chat-assistant"
+  }
+}

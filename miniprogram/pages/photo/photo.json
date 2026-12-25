@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "照片详情",
+  "usingComponents": {
+    "comment-section": "../../components/comment-section/comment-section",
+    "chat-assistant": "../../components/chat-assistant/chat-assistant"
+  }
+}

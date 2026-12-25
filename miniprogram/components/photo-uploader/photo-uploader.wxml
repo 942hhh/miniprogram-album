@@ -1,0 +1,91 @@
+<view wx:if="{{visible}}" class="uploader-mask" bindtap="onClose" catchtouchmove="noop">
+  <view class="uploader-sheet safe-bottom" catchtap="noop">
+    <view class="sheet-header">
+      <text class="sheet-title">上传照片{{files.length > 0 ? ' (' + files.length + '张)' : ''}}</text>
+      <view class="close-btn" bindtap="onClose">✕</view>
+    </view>
+
+    <!-- 选图区域 -->
+    <view class="pick-box {{uploading ? 'disabled' : ''}}" bindtap="onChoosePhotos">
+      <view class="pick-icon">🖼️</view>
+      <text class="pick-title">点击从相册选择或拍照（支持多选）</text>
+      <text class="pick-sub">自动生成 400px 缩略图 + 1200px 展示图 · 3 并发极速上传</text>
+    </view>
+
+    <!-- 高清省空间开关 -->
+    <view class="mode-bar">
+      <view class="mode-info">
+        <text class="mode-name">高清省空间模式</text>
+        <text class="mode-desc">{{compactMode ? '原图智能压缩至 1920px，省 80% 云空间' : '保留手机完整未压缩原图（适合精修留档）'}}</text>
+      </view>
+      <switch
+        checked="{{compactMode}}"
+        color="#07c160"
+        disabled="{{uploading}}"
+        bindchange="onToggleCompact"
+      />
+    </view>
+
+    <!-- 待上传列表 -->
+    <view wx:if="{{files.length > 0}}" class="list-header">
+      <text class="list-count">已选择 {{files.length}} 张照片</text>
+      <text wx:if="{{!uploading}}" class="clear-btn" bindtap="onClearAll">清空全部</text>
+    </view>
+
+    <scroll-view wx:if="{{files.length > 0}}" scroll-y class="file-list">
+      <view
+        wx:for="{{files}}"
+        wx:key="id"
+        class="file-item status-{{item.status}}"
+      >
+        <view class="thumb-wrap">
+          <image class="thumb" src="{{item.path}}" mode="aspectFill" />
+          <view wx:if="{{item.status === 'uploading'}}" class="thumb-overlay">
+            <view class="spinner" />
+          </view>
+          <view wx:if="{{item.status === 'done'}}" class="thumb-overlay done">
+            <text class="check-icon">✓</text>
+          </view>
+        </view>
+
+        <view class="file-meta">
+          <text class="file-name truncate">照片 {{index + 1}} {{item.sizeText}}</text>
+          <text wx:if="{{item.status === 'pending'}}" class="status-text pending">等待上传</text>
+          <text wx:if="{{item.status === 'uploading'}}" class="status-text uploading">{{item.stage || '上传中...'}}</text>
+          <text wx:if="{{item.status === 'done'}}" class="status-text done">✓ 上传完成</text>
+          <text wx:if="{{item.status === 'error'}}" class="status-text error">✗ {{item.errorMsg || '上传失败'}}</text>
+        </view>
+
+        <view class="file-ops">
+          <view
+            wx:if="{{item.status === 'error' && !uploading}}"
+            class="retry-btn"
+            data-id="{{item.id}}"
+            bindtap="onRetryOne"
+          >
+            重试
+          </view>
+          <view
+            wx:if="{{!uploading}}"
+            class="remove-btn"
+            data-id="{{item.id}}"
+            bindtap="onRemoveOne"
+          >
+            ✕
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 上传按钮 -->
+    <view class="footer">
+      <button
+        class="btn-primary upload-btn"
+        disabled="{{uploading || pendingOrErrorCount === 0}}"
+        bindtap="onUploadAll"
+      >
+        {{uploading ? ('上传中 ' + doneCount + '/' + files.length) : ('开始上传' + (pendingOrErrorCount > 0 ? ' (' + pendingOrErrorCount + '张)' : ''))}}
+      </button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "chat",
+  "version": "1.1.0",
+  "description": "家庭智能助手小智（DeepSeek Function Calling + 7个相册工具 + 联网搜索）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

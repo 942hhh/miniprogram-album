@@ -1,0 +1,121 @@
+<!-- 可拖拽吸附边缘的小智悬浮按钮（同时兼容真机 touchend 与模拟器 tap） -->
+<view
+  wx:if="{{memberId}}"
+  class="fab {{dragging ? 'dragging' : ''}}"
+  style="left: {{fabX}}px; top: {{fabY}}px;"
+  catchtouchstart="onFabTouchStart"
+  catchtouchmove="onFabTouchMove"
+  catchtouchend="onFabTouchEnd"
+  bindtap="onFabTap"
+>
+  <text class="fab-icon">🤖</text>
+</view>
+
+<!-- 半屏 AI 聊天面板 -->
+<view wx:if="{{open}}" class="chat-mask" bindtap="onCloseChat" catchtouchmove="noop">
+  <view class="chat-sheet" catchtap="noop">
+    <!-- 顶部渐变栏 -->
+    <view class="chat-header">
+      <view class="header-left">
+        <view class="bot-avatar">🤖</view>
+        <view>
+          <text class="bot-name">家庭小助手 · 小智</text>
+          <text class="bot-status">在线 · 相册管理 & 问答助手</text>
+        </view>
+      </view>
+      <view class="close-circle" bindtap="onCloseChat">✕</view>
+    </view>
+
+    <!-- 聊天记录滚动区 -->
+    <scroll-view
+      class="msg-scroll"
+      scroll-y
+      scroll-into-view="{{scrollToView}}"
+      scroll-with-animation
+    >
+      <view wx:if="{{loadingHistory}}" class="center-tip">
+        <text class="tip-text">加载历史消息...</text>
+      </view>
+
+      <view wx:elif="{{messages.length === 0}}" class="welcome-box">
+        <text class="welcome-emoji">👋</text>
+        <text class="welcome-title">你好！我是小智</text>
+        <text class="welcome-sub">我可以帮你查看/新建/重命名相册、统计谁传了多少照片，也可以陪你聊天解答问题～</text>
+        <view class="quick-grid">
+          <view
+            wx:for="{{quickReplies}}"
+            wx:key="*this"
+            class="quick-card"
+            data-text="{{item}}"
+            bindtap="onQuickReply"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+
+      <view wx:else class="msg-list">
+        <view
+          wx:for="{{messages}}"
+          wx:key="_id"
+          id="msg-{{index}}"
+          class="msg-row {{item.role === 'user' ? 'user' : 'assistant'}}"
+        >
+          <view class="bubble {{item.role === 'user' ? 'bubble-user' : 'bubble-bot'}}">
+            <text class="bubble-text" user-select>{{item.content}}</text>
+            <text class="bubble-time {{item.role === 'user' ? 'time-user' : 'time-bot'}}">
+              {{item.timeText}}
+            </text>
+          </view>
+        </view>
+
+        <!-- 三点跳动加载动画 -->
+        <view wx:if="{{loading}}" id="msg-loading" class="msg-row assistant">
+          <view class="bubble bubble-bot loading-bubble">
+            <view class="dot d1" />
+            <view class="dot d2" />
+            <view class="dot d3" />
+          </view>
+        </view>
+        <view id="msg-bottom" style="height: 24rpx;" />
+      </view>
+    </scroll-view>
+
+    <!-- 快捷问题条 -->
+    <scroll-view
+      wx:if="{{!loadingHistory && messages.length > 0}}"
+      scroll-x
+      class="quick-bar"
+      enable-flex
+    >
+      <view
+        wx:for="{{quickReplies}}"
+        wx:key="*this"
+        class="quick-pill"
+        data-text="{{item}}"
+        bindtap="onQuickReply"
+      >
+        {{item}}
+      </view>
+    </scroll-view>
+
+    <!-- 底部输入框 -->
+    <view class="chat-input-bar safe-bottom">
+      <input
+        class="chat-input"
+        value="{{inputValue}}"
+        placeholder="对小智说点什么..."
+        disabled="{{loading}}"
+        confirm-type="send"
+        bindinput="onInput"
+        bindconfirm="onSend"
+      />
+      <view
+        class="chat-send-btn {{!inputValue || loading ? 'disabled' : ''}}"
+        bindtap="onSend"
+      >
+        发送
+      </view>
+    </view>
+  </view>
+</view>
